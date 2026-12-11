@@ -15,7 +15,12 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["optimize"])
 
 
-@router.post("/optimize-price", response_model=OptimizePriceResponse)
+@router.post(
+    "/optimize-price",
+    response_model=OptimizePriceResponse,
+    summary="Recommend a guardrailed selling price",
+    response_description="Raw model price, margin floor, tariff ceiling, and clamped price.",
+)
 def optimize_price(payload: OptimizePriceRequest, request: Request) -> OptimizePriceResponse:
     started = time.perf_counter()
     settings = request.app.state.settings

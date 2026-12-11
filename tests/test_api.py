@@ -76,6 +76,21 @@ def test_predict_rejects_extreme_discount_for_tier(client: TestClient) -> None:
     assert response.status_code == 422
 
 
+def test_cors_preflight_for_portfolio_origin(client: TestClient) -> None:
+    response = client.options(
+        "/predict",
+        headers={
+            "Origin": "https://arthursetiawan.github.io",
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+    assert response.status_code == 200
+    assert (
+        response.headers.get("access-control-allow-origin")
+        == "https://arthursetiawan.github.io"
+    )
+
+
 def test_predict_rejects_unknown_category(client: TestClient) -> None:
     response = client.post(
         "/predict",

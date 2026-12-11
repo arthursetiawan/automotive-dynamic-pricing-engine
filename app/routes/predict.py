@@ -14,7 +14,12 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["predict"])
 
 
-@router.post("/predict", response_model=PredictResponse)
+@router.post(
+    "/predict",
+    response_model=PredictResponse,
+    summary="Score win probability for a quote",
+    response_description="Win probability in [0, 1] and model-recommended price.",
+)
 def predict(payload: QuoteRequest, request: Request) -> PredictResponse:
     started = time.perf_counter()
     settings = request.app.state.settings

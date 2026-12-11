@@ -8,6 +8,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app import __version__
@@ -46,8 +47,35 @@ def create_app() -> FastAPI:
         title=settings.app_name,
         version=__version__,
         lifespan=lifespan,
+        description=(
+            "Scores synthetic aftermarket part quotes for win probability and recommends "
+            "guardrailed selling prices (margin floor, tariff ceiling)."
+        ),
+        openapi_tags=[
+            {
+                "name": "health",
+                "description": "Liveness and model artifact status.",
+            },
+            {
+                "name": "predict",
+                "description": "Win probability and raw model-recommended price for a quote.",
+            },
+            {
+                "name": "optimize",
+                "description": "Clamped price after margin and tariff guardrails.",
+            },
+        ],
     )
     application.state.settings = settings
+
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["*"],
+        expose_headers=["X-Latency-Ms"],
+    )
 
     @application.middleware("http")
     async def latency_middleware(

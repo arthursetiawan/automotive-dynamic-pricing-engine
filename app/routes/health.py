@@ -11,7 +11,12 @@ from models.inference import get_model
 router = APIRouter(tags=["health"])
 
 
-@router.get("/health", response_model=HealthResponse)
+@router.get(
+    "/health",
+    response_model=HealthResponse,
+    summary="Service health",
+    response_description="OK when the model artifact loads; degraded otherwise.",
+)
 def health(request: Request) -> HealthResponse:
     settings = request.app.state.settings
     model_loaded = False

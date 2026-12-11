@@ -6,7 +6,7 @@
 |---|---|
 | **Business idea** | Teachable **parts-style dynamic pricing**: ML win-probability on a quote plus deterministic **margin floor** and **tariff ceiling** guardrails—patterns familiar from aftermarket pricing, expressed on open synthetic data. |
 | **North star** | `POST /predict` and `POST /optimize-price` on synthetic quotes, bundled model artifact, multi-stage **Docker** image, green **GitHub Actions** CI. |
-| **Live demo (portfolio)** | https://arthursetiawan.github.io/demos/automotive-pricing/ — UI mock; **this repo** is the runnable API and training code. |
+| **Live demo (portfolio)** | https://arthursetiawan.github.io/demos/automotive-pricing/ — static UI; wire it to a hosted API per [`docs/demo-api-integration.md`](docs/demo-api-integration.md) (`VITE_ADPE_API_BASE` + CORS, or local `/api` proxy). |
 | **Non-goals** | No PACCAR (or other employer) proprietary data, internal architectures, or production metrics. **Resume-honest stack only:** Python 3.11+, FastAPI, Pydantic v2, scikit-learn / XGBoost, pytest, ruff, mypy, Docker. |
 
 ## Business outcome
@@ -119,6 +119,13 @@ Environment overrides:
 | `ADPE_MODEL_PATH` / `MODEL_PATH` | `artifacts/model.joblib` | Model artifact path |
 | `ADPE_DEFAULT_TARGET_MARGIN` | `0.12` | Default margin floor fraction |
 | `ADPE_LOG_LEVEL` | `INFO` | Logging level |
+| `ADPE_CORS_ORIGINS` | see `.env.example` | Comma-separated origins for browser calls from the portfolio demo |
+
+Interactive **OpenAPI** docs: `GET /docs` and `GET /openapi.json` when the server is running.
+
+### Portfolio demo integration
+
+See [`docs/demo-api-integration.md`](docs/demo-api-integration.md) for how `arthursetiawan.github.io/demos/automotive-pricing/` should call `POST /predict` and `POST /optimize-price` without exposing secrets (hosted base URL + CORS, or local `scripts/local_demo_proxy.py`).
 
 ## Test
 
